@@ -1,14 +1,14 @@
 /*
  * GoldRush.js
- * Version: 2.0.1
+ * Version: 2.0.4
  * Updated: 2026-12-20
  *
- * v2.0.1
- * - Restored the original two-row UI layout and placement
- * - Restored rounded corners
- * - Kept the technical black-and-green theme
- * - Japanese UI labels
- * - Digital-rain animation remains confined to the main panel
+ * v2.0.4
+ * - Changed green theme color to #00FF00 (rgba(0,255,0,...))
+ * - Slowed digital-rain drop speed by 50%
+ * - Renamed AutoClick toggle to ACK, AutoEgg toggle to AEG, egg counter to Egg
+ * - Changed CPS label unit to "CPS ... C/s"
+ * - Tightened panel padding, gaps, and control sizing
  * - No changes to AutoClick / AutoEgg / UPD behavior
  */
 
@@ -49,7 +49,7 @@ w.acZoom=zoom;
 var p=d.createElement('div');
 
 p.style.cssText=
-'position:fixed;left:12px;bottom:16px;z-index:2147483647;width:max-content;display:flex;flex-direction:column;gap:6px;background:rgba(3,9,6,0.94);color:#20e878;padding:8px;border-radius:14px;border:1px solid rgba(32,232,120,0.8);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 0 12px rgba(32,232,120,0.22),0 4px 14px rgba(0,0,0,0.45);box-sizing:border-box;overflow:hidden;isolation:isolate;';
+'position:fixed;left:12px;bottom:16px;z-index:2147483647;width:max-content;display:flex;flex-direction:column;gap:4px;background:rgba(3,9,6,0.94);color:#00FF00;padding:5px 6px;border-radius:11px;border:1px solid rgba(0,255,0,0.8);font:11px ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 0 12px rgba(0,255,0,0.22),0 4px 14px rgba(0,0,0,0.45);box-sizing:border-box;overflow:hidden;isolation:isolate;';
 
 /* 背景アニメーション専用Canvas */
 var rain=d.createElement('canvas');
@@ -58,6 +58,7 @@ rain.style.cssText=
 'position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit;';
 
 p.appendChild(rain);
+w.acRain=rain;
 
 var ctx=rain.getContext('2d');
 var chars='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz{}[]<>/\\|#$%&@';
@@ -102,14 +103,14 @@ function rainLoop(){
         var x=i*fontSize;
         var y=drops[i]*fontSize;
 
-        ctx.fillStyle=Math.random()>.96?'#b5ffcf':'#20e878';
+        ctx.fillStyle=Math.random()>.96?'#b5ffcf':'#00FF00';
         ctx.globalAlpha=Math.random()*.35+.12;
         ctx.fillText(ch,x,y);
 
         if(y>rainHeight&&Math.random()>.975){
             drops[i]=Math.random()*-15;
         }else{
-            drops[i]+=.35+Math.random()*.4;
+            drops[i]+=.175+Math.random()*.2;
         }
     }
 
@@ -124,7 +125,7 @@ w.acRainF=requestAnimationFrame(rainLoop);
 var r1=d.createElement('div');
 
 r1.style.cssText=
-'display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;position:relative;z-index:1;';
+'display:flex;flex-wrap:nowrap;align-items:center;gap:3px;width:100%;position:relative;z-index:1;';
 
 var mkB=function(t,c){
     var b=d.createElement('button');
@@ -132,18 +133,18 @@ var mkB=function(t,c){
     b.textContent=t;
 
     b.style.cssText=
-    'background:'+c+';color:#20e878;border:1px solid rgba(32,232,120,0.55);border-radius:8px;padding:4px 6px;font-weight:bold;cursor:pointer;font-size:10.5px;white-space:nowrap;line-height:1.2;flex:1 1 auto;text-align:center;box-sizing:border-box;font-family:inherit;';
+    'background:'+c+';color:#00FF00;border:1px solid rgba(0,255,0,0.55);border-radius:6px;padding:3px 5px;font-weight:bold;cursor:pointer;font-size:10px;white-space:nowrap;line-height:1.15;flex:1 1 auto;text-align:center;box-sizing:border-box;font-family:inherit;';
 
     return b;
 };
 
-var b1=mkB('AutoClick: OFF','rgba(7,25,14,0.96)');
-var b2=mkB('AutoEgg: OFF','rgba(7,25,14,0.96)');
+var b1=mkB('ACK: OFF','rgba(7,25,14,0.96)');
+var b2=mkB('AEG: OFF','rgba(7,25,14,0.96)');
 var b3=mkB('UPD: OFF','rgba(7,25,14,0.96)');
 var b4=mkB('✕','rgba(55,12,12,0.96)');
 
 b4.style.flex='0 0 auto';
-b4.style.padding='4px 7px';
+b4.style.padding='3px 6px';
 b4.style.color='#ff6868';
 b4.style.borderColor='rgba(255,80,80,0.7)';
 
@@ -153,7 +154,7 @@ r1.append(b1,b2,b3,b4);
 var r2=d.createElement('div');
 
 r2.style.cssText=
-'display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#20e878;white-space:nowrap;width:100%;position:relative;z-index:1;';
+'display:flex;align-items:center;justify-content:flex-start;gap:3px;font-size:10.5px;color:#00FF00;white-space:nowrap;width:100%;position:relative;z-index:1;';
 
 var inp=d.createElement('input');
 
@@ -162,23 +163,23 @@ inp.value='100';
 inp.min='1';
 
 inp.style.cssText=
-'width:52px;background:rgba(6,19,11,0.96);color:#20e878;border:1px solid rgba(32,232,120,0.6);border-radius:6px;padding:3px 5px;font-size:12px;text-align:right;box-sizing:border-box;font-family:inherit;';
+'width:46px;background:rgba(6,19,11,0.96);color:#00FF00;border:1px solid rgba(0,255,0,0.6);border-radius:5px;padding:2px 4px;font-size:11px;text-align:right;box-sizing:border-box;font-family:inherit;';
 
 var fpsEl=d.createElement('span');
 
 fpsEl.textContent='FPS:--';
 
 fpsEl.style.cssText=
-'font-weight:bold;font-family:inherit;color:#20e878;border:1px solid rgba(32,232,120,0.45);padding:2px 5px;border-radius:6px;background:rgba(0,0,0,0.42);';
+'font-weight:bold;font-family:inherit;font-size:10px;color:#00FF00;border:1px solid rgba(0,255,0,0.45);padding:1px 4px;border-radius:5px;background:rgba(0,0,0,0.42);margin-left:2px;';
 
 var eggEl=d.createElement('span');
 
 eggEl.textContent='Egg:0';
 
 eggEl.style.cssText=
-'font-weight:bold;font-family:inherit;background:rgba(16,37,21,0.9);color:#b5ffcf;border:1px solid rgba(32,232,120,0.5);padding:2px 6px;border-radius:6px;';
+'font-weight:bold;font-family:inherit;font-size:10px;background:rgba(16,37,21,0.9);color:#b5ffcf;border:1px solid rgba(0,255,0,0.5);padding:1px 5px;border-radius:5px;';
 
-r2.append('CPS:',inp,'C/s',fpsEl,eggEl);
+r2.append('CPS',inp,'C/s',fpsEl,eggEl);
 
 p.append(r1,r2);
 d.body.appendChild(p);
@@ -197,7 +198,7 @@ var fLoop=function(now){
         var fps=Math.round(fCnt*1000/(now-fLast));
 
         fpsEl.textContent='FPS:'+fps;
-        fpsEl.style.color=fps>=55?'#20e878':fps>=25?'#ffb52e':'#ff5555';
+        fpsEl.style.color=fps>=55?'#00FF00':fps>=25?'#ffb52e':'#ff5555';
 
         fCnt=0;
         fLast=now;
@@ -275,7 +276,7 @@ b1.onclick=function(e){
 
     run=!run;
 
-    b1.textContent=run?'AutoClick: ON':'AutoClick: OFF';
+    b1.textContent=run?'ACK: ON':'ACK: OFF';
     b1.style.background=run?'rgba(16,77,42,0.98)':'rgba(7,25,14,0.96)';
 
     syncLoop();
@@ -305,7 +306,7 @@ b2.onclick=function(e){
     eRun=!eRun;
 
     if(eRun){
-        b2.textContent='AutoEgg: ON';
+        b2.textContent='AEG: ON';
         b2.style.background='rgba(16,77,42,0.98)';
 
         w.egT=setInterval(function(){
@@ -347,7 +348,7 @@ b2.onclick=function(e){
         clearInterval(w.egT);
         w.egT=null;
 
-        b2.textContent='AutoEgg: OFF';
+        b2.textContent='AEG: OFF';
         b2.style.background='rgba(7,25,14,0.96)';
     }
 };
